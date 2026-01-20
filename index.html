@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sürükle Bırak Site Yapıcı</title>
+    <style>
+        body { font-family: sans-serif; display: flex; margin: 0; height: 100vh; overflow: hidden; background: #f0f0f0; }
+        
+        /* Sol taraf: Beyaz Ekran (Çalışma Alanı) */
+        #drop-zone { flex: 1; background: white; position: relative; overflow-y: auto; border: 2px dashed #ccc; margin: 10px; border-radius: 10px; }
+        
+        /* Sağ taraf: Araç Menüsü */
+        #toolbar { width: 250px; background: #2c3e50; color: white; padding: 20px; display: flex; flex-direction: column; gap: 15px; }
+        
+        .tool { background: #34495e; padding: 15px; border-radius: 8px; cursor: grab; text-align: center; border: 1px solid #555; }
+        .tool:active { cursor: grabbing; }
+
+        #publish-btn { background: #27ae60; color: white; padding: 15px; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; margin-top: auto; }
+        
+        /* Eklenen elementlerin stili */
+        .dropped-text { padding: 10px; cursor: move; border: 1px solid transparent; }
+        .dropped-text:hover { border: 1px dotted blue; }
+        video { width: 100%; max-width: 400px; display: block; margin: 10px auto; }
+    </style>
+</head>
+<body>
+
+    <div id="drop-zone" ondrop="drop(event)" ondragover="allowDrop(event)">
+        <p style="text-align: center; color: #ccc; margin-top: 50px;">Elemanları buraya sürükleyin</p>
+    </div>
+
+    <div id="toolbar">
+        <h3>Araçlar</h3>
+        <div class="tool" draggable="true" ondragstart="drag(event, 'text')">📝 Metin Ekle</div>
+        <div class="tool" draggable="true" ondragstart="drag(event, 'video')">🎥 Video Butonu</div>
+        
+        <button id="publish-btn" onclick="publish()">SİTEYİ YAYINLA</button>
+    </div>
+
+    <input type="file" id="video-input" accept="video/*" style="display:none" onchange="handleVideo(event)">
+
+    <script>
+        let selectedVideoFile = null;
+
+        function allowDrop(ev) { ev.preventDefault(); }
+
+        function drag(ev, type) {
+            ev.dataTransfer.setData("type", type);
+        }
+
+        function drop(ev) {
+            ev.preventDefault();
+            const type = ev.dataTransfer.getData("type");
+            const zone = document.getElementById('drop-zone');
+
+            if (type === "text") {
+                const text = document.createElement('div');
+                text.className = "dropped-text";
+                text.contentEditable = true;
+                text.innerText = "Buraya tıklayıp metni düzenle...";
+                zone.appendChild(text);
+            } 
+            else if (type === "video") {
+                document.getElementById('video-input').click();
+            }
+        }
+
+        function handleVideo(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const url = URL.createObjectURL(file);
+                const video = document.createElement('video');
+                video.src = url;
+                video.controls = true;
+                document.getElementById('drop-zone').appendChild(video);
+            }
+        }
+
+        function publish() {
+            const content = document.getElementById('drop-zone').innerHTML;
+            const finalHTML = `<html><body style="font-family:sans-serif; text-align:center;">${content}</body></html>`;
+            
+            // Dosyayı oluştur ve indir
+            const blob = new Blob([finalHTML], { type: 'text/html' });
+            const downloadUrl = URL.createObjectURL(blob);
+            
+            const a = document.createElement('a');
+            a.href = downloadUrl;
+            a.download = "index.html";
+            a.click();
+
+            alert("Siten index.html olarak hazırlandı! Bu dosyayı bir sunucuya yüklersen linkin olur.");
+        }
+    </script>
+</body>
+</html>
+>
